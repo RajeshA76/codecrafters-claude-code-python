@@ -53,7 +53,7 @@ def main():
             print(message.content)
             break
         for tool in tools:
-            function = tool.function.name
+            function_name = tool.function.name
             arguments = json.loads(tool.function.arguments)
 
             if function_name == "read_file":
