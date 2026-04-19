@@ -2,11 +2,29 @@ import argparse
 import json
 import os
 import sys
+import subprocess
+
 
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
+
+
+def run_command(command):
+    
+def run_command(command: str):
+    result = subprocess.run(
+        command,
+        shell=True,           
+        capture_output=True,
+        text=True
+    )
+
+    if not (err := result.stderr):
+        return result.stdout
+    else:
+        return err
 
 def read_file(file_path):
     with open(file_path,'r') as fr:
@@ -70,6 +88,22 @@ def main():
                                 }
                                 }
                             }
+                            },{
+                                "type": "function",
+                                "function": {
+                                    "name": "run_command",
+                                    "description": "Execute a shell command",
+                                    "parameters": {
+                                    "type": "object",
+                                    "required": ["command"],
+                                    "properties": {
+                                        "command": {
+                                        "type": "string",
+                                        "description": "The command to execute"
+                                        }
+                                    }
+                                    }
+                                }
                             }])
         response = chat.choices[0]
         message = response.message
@@ -86,6 +120,8 @@ def main():
                 result = read_file(arguments.get("file_path"))
             elif function_name == "write_file":
                 result = write_file(arguments.get("file_path"),arguments.get("content"))
+            elif function_name == "run_command":
+                result = run_command(arguments.get('command'))
             else:
                 result = f"Unknown function: {function_name}"
 
