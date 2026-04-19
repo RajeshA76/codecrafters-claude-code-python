@@ -16,7 +16,7 @@ def read_file(file_path):
 def write_file(file_path,content):
     with open(file_path,'w') as fw:
         data = fw.write(content)
-    return data
+    return content
 
 def main():
     p = argparse.ArgumentParser()
