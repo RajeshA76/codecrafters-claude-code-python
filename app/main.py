@@ -23,26 +23,52 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools = [{
-                    "type": "function",
-                    "function": {
-                        "name": "read_file",
-                        "description": "Read and return the contents of a file",
-                        "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "file_path": {
-                            "type": "string",
-                            "description": "The path to the file to read"
+    messages=[{"role": "user", "content": args.p}]
+    while True:
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=messages,
+            tools = [{
+                        "type": "function",
+                        "function": {
+                            "name": "read_file",
+                            "description": "Read and return the contents of a file",
+                            "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "file_path": {
+                                "type": "string",
+                                "description": "The path to the file to read"
+                                }
+                            },
+                            "required": ["file_path"]
                             }
-                        },
-                        "required": ["file_path"]
                         }
-                    }
-                    }])
+                        }])
+        response = chat.choices[0]
+        message = response.message
+        messages.append(message)
+        tools = meessage.tool_calls
+        if not tools:
+            print(message.content)
+            break
+        for tool in tools:
+            function = tool.function.name
+            arguments = json.loads(tool.function.arguments)
+
+            if function_name == "read_file":
+                    result = read_file(arguments.get("file_path"))
+                else:
+                    result = f"Unknown function: {function_name}"
+
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": tool.id,
+                    "content": result
+                })
+
+
+
 
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
@@ -51,16 +77,38 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
-    response = chat.choices[0]
-    tool = response.message.tool_calls
-    if tool:
-        function_name = tool[0].function.name
-        arguments = json.loads(tool[0].function.arguments)
-        filepath = arguments['file_path']
-        content = read_file(filepath)
-        print(content)
-    else:
-        print(response.message.content)
+    # response = chat.choices[0]
+    # tool = response.message.tool_calls
+    # if tool:
+    #     function_name = tool[0].function.name
+    #     arguments = json.loads(tool[0].function.arguments)
+    #     filepath = arguments['file_path']
+    #     content = read_file(filepath)
+    #     print(content)
+    # else:
+    #     print(response.message.content)
+
+
+
+        '''
+        messages = [{ role: "user", content: prompt }]
+
+        loop:
+            response = call_api(messages)
+            append response message to messages
+
+            if response has no tool_calls:
+                print response.content
+                exit
+
+            for each tool_call in response.tool_calls:
+                result = execute_tool(tool_call)
+                append {
+                    role: "tool",
+                    tool_call_id: tool_call.id,
+                    content: result
+                } to messages
+        '''
 
 
 if __name__ == "__main__":
