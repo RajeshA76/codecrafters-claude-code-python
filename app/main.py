@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 import sys
 
@@ -7,6 +8,10 @@ from openai import OpenAI
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
+def read_file(file_path):
+    with open(file_path,'r') as fr:
+        data = fr.read()
+    return data
 
 def main():
     p = argparse.ArgumentParser()
@@ -19,7 +24,8 @@ def main():
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
     chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
+        # model="anthropic/claude-haiku-4.5",
+        model="gpt-4o",
         messages=[{"role": "user", "content": args.p}],
         tools = [{
                     "type": "function",
@@ -46,7 +52,16 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    mesage = chat.choices[0]
+    tool = message.tool_calls[0]
+    function_name = tool.function.name
+    arguments = json.loads(tool.function.arguments)
+    filepath = argument['file_path']
+    content = read_file(filepath)
+    print(content)
+
+
+    # print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
