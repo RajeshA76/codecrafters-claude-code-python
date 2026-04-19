@@ -57,15 +57,15 @@ def main():
             arguments = json.loads(tool.function.arguments)
 
             if function_name == "read_file":
-                    result = read_file(arguments.get("file_path"))
-                else:
-                    result = f"Unknown function: {function_name}"
+                result = read_file(arguments.get("file_path"))
+            else:
+                result = f"Unknown function: {function_name}"
 
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": tool.id,
-                    "content": result
-                })
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool.id,
+                "content": result
+            })
 
 
 
