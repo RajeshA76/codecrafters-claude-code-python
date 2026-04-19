@@ -53,14 +53,14 @@ def main():
     # TODO: Uncomment the following line to pass the first stage
     response = chat.choices[0]
     tool = response.message.tool_calls[0]
-    function_name = tool.function.name
-    arguments = json.loads(tool.function.arguments)
-    filepath = arguments['file_path']
-    content = read_file(filepath)
-    print(content)
-
-
-    # print(chat.choices[0].message.content)
+    if tool:
+        function_name = tool.function.name
+        arguments = json.loads(tool.function.arguments)
+        filepath = arguments['file_path']
+        content = read_file(filepath)
+        print(content)
+    else:
+        print(response.message.content)
 
 
 if __name__ == "__main__":
