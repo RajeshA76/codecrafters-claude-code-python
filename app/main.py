@@ -48,7 +48,7 @@ def main():
         response = chat.choices[0]
         message = response.message
         messages.append(message)
-        tools = meessage.tool_calls
+        tools = message.tool_calls
         if not tools:
             print(message.content)
             break
