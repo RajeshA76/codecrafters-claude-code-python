@@ -55,7 +55,7 @@ def main():
     tool = response.message.tool_calls[0]
     function_name = tool.function.name
     arguments = json.loads(tool.function.arguments)
-    filepath = argument['file_path']
+    filepath = arguments['file_path']
     content = read_file(filepath)
     print(content)
 
