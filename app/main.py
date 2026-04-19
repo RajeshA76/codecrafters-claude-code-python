@@ -52,10 +52,10 @@ def main():
 
     # TODO: Uncomment the following line to pass the first stage
     response = chat.choices[0]
-    tool = response.message.tool_calls[0]
+    tool = response.message.tool_calls
     if tool:
-        function_name = tool.function.name
-        arguments = json.loads(tool.function.arguments)
+        function_name = tool[0].function.name
+        arguments = json.loads(tool[0].function.arguments)
         filepath = arguments['file_path']
         content = read_file(filepath)
         print(content)
