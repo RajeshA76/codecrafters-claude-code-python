@@ -12,7 +12,7 @@ BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v
 
 
     
-def run_command(command: str):
+def run_command(command):
     result = subprocess.run(
         command,
         shell=True,           
@@ -138,20 +138,6 @@ def main():
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
-
-    # TODO: Uncomment the following line to pass the first stage
-    # response = chat.choices[0]
-    # tool = response.message.tool_calls
-    # if tool:
-    #     function_name = tool[0].function.name
-    #     arguments = json.loads(tool[0].function.arguments)
-    #     filepath = arguments['file_path']
-    #     content = read_file(filepath)
-    #     print(content)
-    # else:
-    #     print(response.message.content)
-
-
 
 
 
